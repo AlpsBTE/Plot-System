@@ -49,9 +49,14 @@ val gsonPackage = "com.google.code.gson"
 dependencies {
     implementation(project(":plot-system-api"))
     implementation(libs.com.alpsbte.canvas)
-    implementation(libs.com.alpsbte.alpslib.alpslib.io)
+    implementation(libs.com.alpsbte.alpslib.alpslib.io) {
+        exclude(group = "com.github.cryptomorin")
+    }
     implementation(libs.com.alpsbte.alpslib.alpslib.hologram)
-    implementation(libs.com.alpsbte.alpslib.alpslib.utils)
+    implementation(libs.com.alpsbte.alpslib.alpslib.utils) {
+        exclude(group = "com.github.cryptomorin")
+    }
+    implementation(libs.xseries)
     implementation(libs.org.mariadb.jdbc.mariadb.java.client)
     implementation(libs.com.zaxxer.hikaricp) {
         exclude(group = "org.slf4j")
