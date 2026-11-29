@@ -51,7 +51,7 @@ public class DefaultPlotLoader extends AbstractPlotLoader {
         byte[] completedSchematic = PlotHandler.getNormalizedCompletedSchematic(p);
         if (completedSchematic != null) {
             byte[] toPaste = completedSchematic;
-            runFaweBlocking(() -> pasteSchematic(true, toPaste, plotWorld, false, true));
+            runFaweBlocking(() -> pasteSchematic(true, toPaste, plotWorld, true, true));
         } else super.generateStructure();
         copyToCityWorld(completedSchematic == null ? schematicBytes : completedSchematic, completedSchematic != null);
     }
@@ -77,11 +77,24 @@ public class DefaultPlotLoader extends AbstractPlotLoader {
         CityPlotWorld cityPlotWorld = new CityPlotWorld((Plot) plot);
         try {
             ensureWorldGenerated(cityPlotWorld);
+            if (completedSchematic) {
+                byte[] environment = ((Plot) plot).getInitialSchematicBytes();
+                if (environment != null && environment.length > 0) {
+                    runFaweBlocking(() -> AbstractPlotLoader.pasteSchematic(
+                            true,
+                            environment,
+                            cityPlotWorld,
+                            false,
+                            true,
+                            true
+                    ));
+                }
+            }
             runFaweBlocking(() -> AbstractPlotLoader.pasteSchematic(
                     true,
                     structureBytes,
                     cityPlotWorld,
-                    false,
+                    completedSchematic,
                     true,
                     !completedSchematic
             ));
