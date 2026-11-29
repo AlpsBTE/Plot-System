@@ -324,9 +324,9 @@ public class PlotHandler {
         if (!cityWorld.isWorldGenerated()) AbstractPlotLoader.ensureWorldGenerated(cityWorld);
         else if (!cityWorld.loadWorld()) return false;
 
-        AbstractPlotLoader.runFaweBlocking(() ->
-                AbstractPlotLoader.pasteSchematic(true, schematic, cityWorld, false, true));
         if (includeEnvironment) pasteCityEnvironmentIntoVoid(plot);
+        AbstractPlotLoader.runFaweBlocking(() ->
+                AbstractPlotLoader.pasteSchematic(true, schematic, cityWorld, true, true));
         return true;
     }
 
@@ -599,8 +599,8 @@ public class PlotHandler {
 
         CityPlotWorld cityPlotWorld = new CityPlotWorld(plot);
         if (!cityPlotWorld.isWorldGenerated()) AbstractPlotLoader.ensureWorldGenerated(cityPlotWorld);
-        AbstractPlotLoader.runFaweBlocking(() ->
-                AbstractPlotLoader.pasteSchematic(true, schematic, cityPlotWorld, false, true));
         pasteCityEnvironmentIntoVoid(plot);
+        AbstractPlotLoader.runFaweBlocking(() ->
+                AbstractPlotLoader.pasteSchematic(true, schematic, cityPlotWorld, true, true));
     }
 }

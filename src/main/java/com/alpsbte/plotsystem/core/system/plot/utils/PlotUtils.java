@@ -104,6 +104,42 @@ public final class PlotUtils {
     }
 
     @Nullable
+    public static AbstractPlot getCurrentPlotForLinks(@NotNull Builder builder) {
+        if (!builder.isOnline()) return null;
+
+        String worldName = builder.getPlayer().getWorld().getName();
+        if (PlotWorld.isOnePlotWorld(worldName)) {
+            return resolveOnePlotWorld(worldName, new Status[]{
+                    Status.unfinished,
+                    Status.unreviewed,
+                    Status.completed
+            });
+        }
+        if (!PlotWorld.isCityPlotWorld(worldName)) return null;
+
+        String cityID = worldName.substring(2);
+        Optional<CityProject> city = DataProvider.CITY_PROJECT.getById(cityID);
+        if (city.isEmpty()) return null;
+
+        Location playerLoc = builder.getPlayer().getLocation();
+        List<Plot> completedPlots = new ArrayList<>();
+        List<Plot> containingCompletedPlots = new ArrayList<>();
+        for (Plot plot : DataProvider.PLOT.getPlots(city.get(), Status.completed)) {
+            if (plot.getPlotType() == PlotType.CITY_INSPIRATION_MODE) continue;
+
+            completedPlots.add(plot);
+            if (isInsidePlotOutline(plot, playerLoc)) containingCompletedPlots.add(plot);
+        }
+        if (!containingCompletedPlots.isEmpty()) return nearestPlot(containingCompletedPlots, playerLoc);
+
+        Plot existingPlot = resolveCityPlot(builder, new Status[]{Status.unfinished, Status.unreviewed});
+        if (existingPlot != null && isInsidePlotOutline(existingPlot, playerLoc)) return existingPlot;
+
+        if (existingPlot != null) completedPlots.add(existingPlot);
+        return nearestPlot(completedPlots, playerLoc);
+    }
+
+    @Nullable
     private static AbstractPlot resolveOnePlotWorld(@NotNull String worldName, Status @NotNull [] statuses) {
         try {
             int id = Integer.parseInt(worldName.substring(2));
@@ -152,16 +188,20 @@ public final class PlotUtils {
         double distance = Double.MAX_VALUE;
 
         for (Plot plot : plots) {
-            BlockVector3 plotCenter = plot.getCenter();
-            if (plotCenter == null) continue;
-
-            double currentDistance = plotCenter.withY(playerPoint.y()).distance(playerPoint);
+            double currentDistance = distanceToPlot(plot, playerPoint);
             if (currentDistance < distance) {
                 distance = currentDistance;
                 chosenPlot = plot;
             }
         }
         return chosenPlot;
+    }
+
+    private static double distanceToPlot(@NotNull Plot plot, @NotNull BlockVector3 playerPoint) {
+        BlockVector3 plotCenter = plot.getCenter();
+        return plotCenter == null
+                ? Double.MAX_VALUE
+                : plotCenter.withY(playerPoint.y()).distance(playerPoint);
     }
 
     /**

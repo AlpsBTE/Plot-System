@@ -9,7 +9,6 @@ import com.alpsbte.plotsystem.core.system.plot.AbstractPlot;
 import com.alpsbte.plotsystem.core.system.plot.Plot;
 import com.alpsbte.plotsystem.core.system.plot.utils.PlotUtils;
 import com.alpsbte.plotsystem.utils.Utils;
-import com.alpsbte.plotsystem.utils.enums.Status;
 import com.alpsbte.plotsystem.utils.io.LangPaths;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -41,7 +40,7 @@ public class CMD_Plot_Links extends SubCommand {
                     sendInfo(sender);
                     return;
                 }
-                AbstractPlot currentPlot = PlotUtils.getCurrentPlot(builder, Status.unfinished, Status.unreviewed);
+                AbstractPlot currentPlot = PlotUtils.getCurrentPlotForLinks(builder);
                 if (currentPlot == null) {
                     sender.sendMessage(Utils.ChatUtils.getAlertFormat(langUtil.get(sender, LangPaths.Message.Error.PLOT_DOES_NOT_EXIST)));
                     return;

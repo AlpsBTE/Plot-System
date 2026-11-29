@@ -413,19 +413,21 @@ public abstract class AbstractPlotLoader {
     private static void clearPlotArea(PlotWorld world, boolean offset, PasteYBand yBand) {
         // Clear only the Y band the schematic will occupy. Full world-height clears leave void
         // shafts under city plots after abandon/reset.
-        int minY = yBand.worldMin();
-        int maxY = yBand.worldMax();
-        if (offset) {
-            minY = Math.max(minY, yBand.pasteMinY());
-            maxY = Math.min(maxY, yBand.pasteMaxY());
-        }
+        var bounds = PlotClearBounds.resolve(
+                world.getPlot().getOutline(),
+                yBand.worldMin(),
+                yBand.worldMax(),
+                yBand.pasteMinY(),
+                yBand.pasteMaxY(),
+                offset
+        );
         World weWorld = new BukkitWorld(world.getBukkitWorld());
         try (EditSession editSession = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world.getBukkitWorld()))) {
             Polygonal2DRegion polyRegion = new Polygonal2DRegion(
                     weWorld,
-                    world.getPlot().getOutline(),
-                    minY,
-                    maxY
+                    bounds.outline(),
+                    bounds.minY(),
+                    bounds.maxY()
             );
             editSession.setMask(new RegionMask(polyRegion));
             editSession.setBlocks((Region) polyRegion, Objects.requireNonNull(BlockTypes.AIR).getDefaultState());
