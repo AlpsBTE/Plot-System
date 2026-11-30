@@ -7,10 +7,11 @@ import com.alpsbte.alpslib.io.database.DatabaseConfigPaths;
 import com.alpsbte.alpslib.io.database.DatabaseConnection;
 import com.alpsbte.alpslib.utils.AlpsUtils;
 import com.alpsbte.alpslib.utils.head.HeadLookupService;
+import com.alpsbte.plotsystem.api.provider.PlotSnapshotProvider;
 import com.alpsbte.plotsystem.commands.CommandManager;
-import com.alpsbte.plotsystem.core.listener.EventListener;
 import com.alpsbte.plotsystem.core.holograms.HologramRegister;
 import com.alpsbte.plotsystem.core.integration.DefaultPlotSnapshotProvider;
+import com.alpsbte.plotsystem.core.listener.EventListener;
 import com.alpsbte.plotsystem.core.listener.LuckPermsEventListener;
 import com.alpsbte.plotsystem.core.system.Builder;
 import com.alpsbte.plotsystem.core.system.plot.Plot;
@@ -25,7 +26,6 @@ import com.alpsbte.plotsystem.core.system.tutorial.utils.TutorialNPCTurnTracker;
 import com.alpsbte.plotsystem.core.system.tutorial.utils.TutorialUtils;
 import com.alpsbte.plotsystem.utils.DependencyManager;
 import com.alpsbte.plotsystem.utils.Utils;
-import com.alpsbte.plotsystem.api.provider.PlotSnapshotProvider;
 import com.alpsbte.plotsystem.utils.io.ConfigPaths;
 import com.alpsbte.plotsystem.utils.io.ConfigUtil;
 import com.alpsbte.plotsystem.utils.io.LangUtil;
@@ -37,8 +37,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.RegisteredServiceProvider;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.ipvp.canvas.MenuFunctionListener;
 import org.jetbrains.annotations.NotNull;
 
@@ -220,10 +220,35 @@ public class PlotSystem extends JavaPlugin {
     }
 
     public void initDatabase() throws IOException, SQLException {
-        DatabaseConnection.initializeDatabase(DatabaseConfigPaths.getConfig(getConfig()), true);
-        var initScript = CharStreams.toString(Objects.requireNonNull(getTextResource("DATABASE.sql")));
-        try (var con = DatabaseConnection.getConnection(); var s = con.createStatement()) {
-            s.execute(initScript);
+        String urlParameter = "";
+        String databaseUrl = getConfig().getString(DatabaseConfigPaths.DATABASE_URL);
+
+        if (databaseUrl != null) {
+            String[] parts = databaseUrl.split("\\?", 2);
+
+            if (parts.length == 2) {
+                urlParameter = parts[1];
+                getConfig().set(DatabaseConfigPaths.DATABASE_URL, parts[0]);
+            }
+        }
+
+        databaseUrl = getConfig().getString(DatabaseConfigPaths.DATABASE_URL);
+
+        if (databaseUrl != null && !databaseUrl.endsWith("/")) {
+            getConfig().set(DatabaseConfigPaths.DATABASE_URL, getConfig().getString(DatabaseConfigPaths.DATABASE_URL) + "/");
+        }
+
+        DatabaseConnection.initializeDatabase(
+                DatabaseConfigPaths.getConfig(getConfig()),
+                true,
+                urlParameter
+        );
+
+        try (var reader = Objects.requireNonNull(getTextResource("DATABASE.sql"));
+             var con = DatabaseConnection.getConnection();
+             var statement = con.createStatement()) {
+
+            statement.execute(CharStreams.toString(reader));
         }
     }
 
